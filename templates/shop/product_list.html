@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4 text-center">🛍️ Available Products</h2>
+<div class="row">
+  {% for product in products %}
+  <div class="col-md-4 mb-4">
+    <div class="card shadow-sm">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;">
+      {% endif %}
+      <div class="card-body">
+        <h5>{{ product.name }}</h5>
+        <p class="text-muted">{{ product.description|truncatechars:80 }}</p>
+        <p><strong>₹{{ product.price }}</strong></p>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-center">No products available yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

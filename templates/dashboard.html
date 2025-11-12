@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<section class="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-gray-100 dark:from-gray-900 dark:via-gray-950 dark:to-gray-800 pt-28 pb-24 px-6 transition-all duration-700">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Glass Header -->
+    <div class="backdrop-blur-2xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-10 text-center mb-12">
+      <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-pink-500 to-purple-500 drop-shadow-lg">
+        🌐 Dashboard Overview
+      </h1>
+      <p class="mt-3 text-gray-600 dark:text-gray-300 text-lg">Central hub to manage and monitor all activities — seamlessly adaptive to light & dark mode.</p>
+    </div>
+
+    <!-- Dashboard Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-14">
+      <div class="glass-card p-6 rounded-3xl shadow-lg hover:shadow-indigo-400/50 transition-all transform hover:-translate-y-2">
+        <h3 class="text-xl font-semibold text-indigo-600 dark:text-indigo-300 mb-2">🛒 Orders Overview</h3>
+        <p class="text-gray-600 dark:text-gray-300">Track customer and vendor orders.</p>
+        <a href="/cart/admin/manage-orders/" class="mt-4 inline-block bg-indigo-600 text-white px-5 py-2 rounded-xl hover:bg-indigo-500 transition">View Orders</a>
+      </div>
+
+      <div class="glass-card p-6 rounded-3xl shadow-lg hover:shadow-green-400/50 transition-all transform hover:-translate-y-2">
+        <h3 class="text-xl font-semibold text-green-600 dark:text-green-300 mb-2">📊 Analytics</h3>
+        <p class="text-gray-600 dark:text-gray-300">Visualize performance metrics and growth trends.</p>
+        <a href="{% url 'analytics_dashboard' %}" class="mt-4 inline-block bg-green-600 text-white px-5 py-2 rounded-xl hover:bg-green-500 transition">View Analytics</a>
+      </div>
+
+      <div class="glass-card p-6 rounded-3xl shadow-lg hover:shadow-pink-400/50 transition-all transform hover:-translate-y-2">
+        <h3 class="text-xl font-semibold text-pink-600 dark:text-pink-300 mb-2">👥 User Management</h3>
+        <p class="text-gray-600 dark:text-gray-300">Monitor and manage registered users.</p>
+        <a href="/admin/auth/user/" class="mt-4 inline-block bg-pink-600 text-white px-5 py-2 rounded-xl hover:bg-pink-500 transition">Manage Users</a>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="backdrop-blur-2xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-10">
+      <h2 class="text-2xl font-bold text-indigo-500 dark:text-indigo-300 mb-6">📈 Sales Chart</h2>
+      <canvas id="overviewChart" height="100"></canvas>
+    </div>
+
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const ctx = document.getElementById('overviewChart');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [{
+        label: 'Monthly Sales (₹)',
+        data: [12000, 15000, 10000, 18000, 20000, 25000],
+        backgroundColor: 'rgba(99,102,241,0.5)',
+        borderColor: 'rgba(99,102,241,1)',
+        borderWidth: 2,
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+});
+</script>
+
+<style>
+.glass-card {
+  backdrop-filter: blur(15px);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.3s ease;
+}
+.dark .glass-card {
+  background: rgba(31, 41, 55, 0.4);
+  border-color: rgba(55, 65, 81, 0.4);
+}
+</style>
+{% endblock %}

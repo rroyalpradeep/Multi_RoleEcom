@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4 text-center">🏪 My Products</h2>
+<a href="{% url 'create_product' %}" class="btn btn-primary mb-3">+ Add New Product</a>
+
+<table class="table table-bordered text-center align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Name</th>
+      <th>Price</th>
+      <th>Status</th>
+      <th>Created</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for product in products %}
+    <tr>
+      <td>{{ product.name }}</td>
+      <td>₹{{ product.price }}</td>
+      <td>
+        {% if product.status == 'pending' %}
+          <span class="badge bg-warning text-dark">Pending</span>
+        {% elif product.status == 'approved' %}
+          <span class="badge bg-success">Approved</span>
+        {% else %}
+          <span class="badge bg-danger">Rejected</span>
+        {% endif %}
+      </td>
+      <td>{{ product.created_at|date:"M d, Y" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No products yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

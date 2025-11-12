@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4 text-center">🛠️ Pending Product Approvals</h2>
+
+<table class="table table-striped text-center align-middle">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Vendor</th>
+      <th>Price</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for product in products %}
+    <tr>
+      <td>{{ product.name }}</td>
+      <td>{{ product.vendor.username }}</td>
+      <td>₹{{ product.price }}</td>
+      <td>
+        <a href="{% url 'approve_product' product.id %}" class="btn btn-success btn-sm">Approve</a>
+        <a href="{% url 'reject_product' product.id %}" class="btn btn-danger btn-sm">Reject</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No pending approvals</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

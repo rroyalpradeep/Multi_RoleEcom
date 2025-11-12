@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br 
+    from-indigo-500/10 via-purple-500/10 to-pink-500/10 
+    dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 
+    transition-all duration-700">
+
+  <div class="backdrop-blur-2xl bg-white/20 dark:bg-gray-800/40 border border-white/20 dark:border-gray-700/50 
+      shadow-2xl rounded-3xl p-10 w-full max-w-lg transform hover:scale-[1.02] transition-all duration-500">
+
+    <div class="text-center">
+      <div class="text-6xl mb-3">📝</div>
+      <h2 class="text-3xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-green-500 to-teal-500">
+        {{ title }}
+      </h2>
+      <p class="text-gray-500 dark:text-gray-400 mb-6">Create your account to get started</p>
+    </div>
+
+    <form method="POST" novalidate class="space-y-5 text-left">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="relative">
+          <label class="block mb-1 text-sm font-semibold text-gray-700 dark:text-gray-300">
+            {{ field.label }}
+          </label>
+
+          {% if 'password' in field.name %}
+            <div class="relative">
+              {{ field }}
+              <button type="button" class="absolute right-4 top-3 text-gray-500 dark:text-gray-400 toggle-password">
+                <i class="bi bi-eye fs-5"></i>
+              </button>
+            </div>
+
+            {% if field.name == 'password1' %}
+              <div class="progress mt-2 h-1.5 bg-gray-300/30 rounded">
+                <div id="password-strength" class="h-1.5 rounded bg-danger transition-all duration-500 w-0"></div>
+              </div>
+              <small id="password-strength-text" class="text-muted"></small>
+            {% endif %}
+
+            {% if field.name == 'password2' %}
+              <small id="password-match" class="text-muted"></small>
+            {% endif %}
+          {% else %}
+            {{ field }}
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="mt-5">
+        <button type="submit" 
+          class="w-full py-3 text-lg font-semibold rounded-2xl bg-gradient-to-r from-green-500 to-teal-500 
+                 text-white hover:opacity-90 hover:shadow-lg transition-all duration-300">
+          Sign Up
+        </button>
+      </div>
+    </form>
+
+    <div class="text-center mt-6 text-gray-600 dark:text-gray-400 text-sm">
+      Already have an account? 
+      <a href="{% url 'login' %}" class="text-green-500 hover:underline font-semibold">Login here</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ✅ JS for password toggle, strength & match -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const passwordInputs = document.querySelectorAll('input[type="password"]');
+  const toggleButtons = document.querySelectorAll('.toggle-password');
+  const strengthBar = document.getElementById('password-strength');
+  const strengthText = document.getElementById('password-strength-text');
+  const passwordInput = document.querySelector('input[name="password1"]');
+  const confirmInput = document.querySelector('input[name="password2"]');
+  const matchText = document.getElementById('password-match');
+
+  // 👁 Toggle password visibility
+  toggleButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const input = this.previousElementSibling || this.closest('.relative').querySelector('input');
+      const icon = this.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('bi-eye', 'bi-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('bi-eye-slash', 'bi-eye');
+      }
+    });
+  });
+
+  // 🧠 Password Strength Meter
+  passwordInput?.addEventListener('input', function() {
+    const val = this.value;
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const percent = (score / 4) * 100;
+    strengthBar.style.width = percent + '%';
+    let color = 'bg-danger', text = 'Weak';
+    if (score === 2) { color = 'bg-warning'; text = 'Moderate'; }
+    if (score === 3) { color = 'bg-info'; text = 'Strong'; }
+    if (score === 4) { color = 'bg-success'; text = 'Very Strong'; }
+
+    strengthBar.className = 'h-1.5 rounded transition-all duration-500 ' + color;
+    strengthText.textContent = text;
+  });
+
+  // ✅ Confirm Password Match
+  confirmInput?.addEventListener('input', function() {
+    if (confirmInput.value === passwordInput.value) {
+      matchText.textContent = '✅ Passwords match';
+      matchText.className = 'text-success small';
+    } else {
+      matchText.textContent = '❌ Passwords do not match';
+      matchText.className = 'text-danger small';
+    }
+  });
+});
+</script>
+
+<!-- ✅ Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}

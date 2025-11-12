@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} - Product Details{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-950 dark:to-gray-800 pt-28 pb-24 px-6">
+  <div class="max-w-6xl mx-auto">
+    <!-- Product Detail Card -->
+    <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-8 mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Product Image -->
+        <div class="flex justify-center lg:justify-start">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded-2xl shadow-lg w-full max-w-md h-96 object-cover border-4 border-white/50 dark:border-gray-600/50">
+          {% else %}
+            <div class="w-full max-w-md h-96 bg-gray-200 dark:bg-gray-700 rounded-2xl flex items-center justify-center">
+              <span class="text-gray-500 dark:text-gray-400 text-lg">No Image Available</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Product Info -->
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">{{ product.name }}</h1>
+            <p class="text-xl text-indigo-600 dark:text-indigo-400 font-semibold">₹{{ product.price }}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Vendor</h4>
+              <p class="text-gray-800 dark:text-white font-medium">{{ product.vendor.username }}</p>
+            </div>
+            <div>
+              <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Category</h4>
+              <p class="text-gray-800 dark:text-white font-medium">{{ product.category|default:"N/A" }}</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-4 pt-6">
+            {% if user.is_authenticated %}
+              <a href="{% url 'cart:add_to_cart' product.id %}" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-300 shadow-lg hover:shadow-xl text-center">
+                🛒 Add to Cart
+              </a>
+              <a href="{% url 'cart:add_to_cart' product.id %}?buy_now=true" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-300 shadow-lg hover:shadow-xl text-center border-2 border-green-400">
+                ⚡ Buy Now
+              </a>
+              <button class="flex-1 bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-300 shadow-lg hover:shadow-xl">
+                ❤️ Add to Wishlist
+              </button>
+            {% else %}
+              <a href="{% url 'login' %}" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-300 shadow-lg hover:shadow-xl text-center">
+                🔐 Login to Purchase
+              </a>
+            {% endif %}
+          </div>
+
+          <!-- Back Button -->
+          <div class="pt-4">
+            <a href="{% url 'product_list' %}" class="inline-flex items-center text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium transition duration-300">
+              ← Back to Products
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Description Section -->
+    <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-8 mb-8">
+      <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">Product Description</h2>
+      <div class="prose prose-lg max-w-none text-gray-600 dark:text-gray-400 leading-relaxed">
+        {{ product.description|linebreaks }}
+      </div>
+    </div>
+
+    <!-- Additional Product Info -->
+    <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-8">
+      <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Product Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center mx-auto mb-3">
+            <span class="text-2xl">📅</span>
+          </div>
+          <h3 class="font-semibold text-gray-800 dark:text-white">Created</h3>
+          <p class="text-gray-600 dark:text-gray-400">{{ product.created_at|date:"M d, Y" }}</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-3">
+            <span class="text-2xl">✅</span>
+          </div>
+          <h3 class="font-semibold text-gray-800 dark:text-white">Status</h3>
+          <p class="text-green-600 dark:text-green-400 font-medium">Approved</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-3">
+            <span class="text-2xl">🏷️</span>
+          </div>
+          <h3 class="font-semibold text-gray-800 dark:text-white">Category</h3>
+          <p class="text-gray-600 dark:text-gray-400">{{ product.category|default:"General" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+  .backdrop-blur-xl {
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+  }
+</style>
+{% endblock %}

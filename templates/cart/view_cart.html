@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Cart{% endblock %}
+{% block content %}
+<h2 class="mb-4 text-center">🛒 My Cart</h2>
+
+{% if cart_items %}
+<table class="table table-hover align-middle text-center">
+  <thead class="table-light">
+    <tr>
+      <th>Product</th>
+      <th>Quantity</th>
+      <th>Price</th>
+      <th>Subtotal</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in cart_items %}
+    <tr>
+      <td>{{ item.product.name }}</td>
+      <td>
+        <div class="d-flex align-items-center justify-content-center gap-2">
+          <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity({{ item.id }}, {{ item.quantity|add:-1 }})">-</button>
+          <span class="mx-2">{{ item.quantity }}</span>
+          <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity({{ item.id }}, {{ item.quantity|add:1 }})">+</button>
+        </div>
+      </td>
+      <td>₹{{ item.product.price }}</td>
+      <td>₹{{ item.subtotal }}</td>
+      <td>
+        <a href="{% url 'cart:remove_from_cart' item.id %}" class="btn btn-sm btn-danger">Remove</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="text-end">
+  <h5>Total: <strong>₹{{ total }}</strong></h5>
+  <a href="{% url 'cart:checkout' %}" class="btn btn-success mt-3">Proceed to Checkout</a>
+</div>
+{% else %}
+<p class="text-center">Your cart is empty.</p>
+{% endif %}
+
+<script>
+function updateQuantity(itemId, newQuantity) {
+    if (newQuantity < 1) {
+        if (confirm('Remove this item from cart?')) {
+            window.location.href = "{% url 'cart:remove_from_cart' 0 %}".replace('0', itemId);
+        }
+        return;
+    }
+
+    // For now, redirect to remove and re-add with new quantity
+    // In a real implementation, you'd want an AJAX endpoint for quantity updates
+    window.location.href = "{% url 'cart:remove_from_cart' 0 %}".replace('0', itemId) + '?quantity=' + newQuantity;
+}
+</script>
+{% endblock %}

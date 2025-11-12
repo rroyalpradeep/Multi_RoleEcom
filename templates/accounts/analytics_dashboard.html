@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+<div class="dashboard-container">
+  <div class="glass-panel animate-fadeIn">
+    <h1 class="dashboard-title">📊 Analytics Overview</h1>
+    <p class="dashboard-subtitle">Performance metrics of your e-commerce activity</p>
+
+    <div class="cards-grid">
+      <div class="metric-card glass-hover">
+        <h2>Total Sales</h2>
+        <p class="metric-value">₹{{ monthly_sales|sum_values:"total_sales"|default:0 }}</p>
+
+      </div>
+
+      <div class="metric-card glass-hover">
+        <h2>Orders</h2>
+        <p class="metric-value">{{ monthly_sales|length }}</p>
+      </div>
+
+      <div class="metric-card glass-hover">
+        <h2>Best Month</h2>
+        {% if monthly_sales %}
+          {% with monthly_sales|dictsortreversed:"total_sales"|first as top %}
+            <p class="metric-value">Month {{ top.created_at__month }}</p>
+          {% endwith %}
+        {% else %}
+        <p class="metric-value">₹{{ total_sales_sum|default:0 }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chart-section glass-hover">
+      <canvas id="salesChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('salesChart');
+  const labels = [{% for item in monthly_sales %}'Month {{ item.created_at__month }}',{% endfor %}];
+  const data = [{% for item in monthly_sales %}{{ item.total_sales }},{% endfor %}];
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Monthly Sales (₹)',
+        data: data,
+        borderWidth: 3,
+        borderColor: getComputedStyle(document.documentElement)
+                      .getPropertyValue('--accent'),
+        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+        tension: 0.3,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

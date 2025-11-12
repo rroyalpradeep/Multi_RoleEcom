@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Vendor Analytics{% endblock %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block content %}
+<section class="min-h-screen bg-gradient-to-br from-blue-100 via-white to-gray-100 dark:from-gray-900 dark:via-gray-950 dark:to-gray-800 pt-28 pb-24 px-6 transition-all">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-extrabold text-blue-600 dark:text-blue-400">📊 Vendor Analytics</h1>
+      <p class="text-gray-700 dark:text-gray-300 mt-2">Track your earnings, sales performance, and product insights.</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+      <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-6 text-center hover:shadow-blue-500/40 transition">
+        <h3 class="text-2xl font-bold text-green-600 dark:text-green-400">₹{{ total_earnings|floatformat:2 }}</h3>
+        <p class="text-gray-600 dark:text-gray-300">Total Earnings</p>
+      </div>
+      <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-6 text-center hover:shadow-blue-500/40 transition">
+        <h3 class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ total_products }}</h3>
+        <p class="text-gray-600 dark:text-gray-300">Active Products</p>
+      </div>
+      <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-6 text-center hover:shadow-blue-500/40 transition">
+        <h3 class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ product_performance|length }}</h3>
+        <p class="text-gray-600 dark:text-gray-300">Products with Sales</p>
+      </div>
+    </div>
+
+    <!-- Monthly Earnings Chart -->
+    <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-8 mb-12">
+      <h3 class="text-2xl font-bold text-blue-600 dark:text-blue-300 mb-6">📈 Monthly Earnings</h3>
+      <canvas id="earningsChart" width="400" height="200"></canvas>
+    </div>
+
+    <!-- Product Performance Table -->
+    <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-8">
+      <h3 class="text-2xl font-bold text-blue-600 dark:text-blue-300 mb-6">🏆 Product Performance</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-gray-300 dark:border-gray-600">
+              <th class="py-3 px-4 text-gray-700 dark:text-gray-300">Product</th>
+              <th class="py-3 px-4 text-gray-700 dark:text-gray-300">Units Sold</th>
+              <th class="py-3 px-4 text-gray-700 dark:text-gray-300">Earnings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in product_performance %}
+            <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-white/10 dark:hover:bg-gray-800/20">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  {% if item.product.image %}
+                  <img src="{{ item.product.image.url }}" class="w-12 h-12 rounded-lg object-cover">
+                  {% endif %}
+                  <span class="font-medium text-gray-800 dark:text-gray-200">{{ item.product.name }}</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-gray-600 dark:text-gray-400">{{ item.sold_quantity }}</td>
+              <td class="py-3 px-4 text-green-600 dark:text-green-400 font-semibold">₹{{ item.earnings|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="py-8 text-center text-gray-500 dark:text-gray-400">No sales data available yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center mt-12">
+      <a href="{% url 'vendor_dashboard' %}" class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-500 transition shadow-lg">← Back to Dashboard</a>
+    </div>
+  </div>
+</section>
+
+<!-- Chart.js for the earnings chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('earningsChart').getContext('2d');
+    const monthlyData = {{ monthly_earnings|safe }};
+
+    // Prepare data for Chart.js
+    const labels = monthlyData.map(item => {
+        const date = new Date(item.month + '-01');
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    });
+    const earnings = monthlyData.map(item => item.earnings);
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Monthly Earnings (₹)',
+                data: earnings,
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Monthly Earnings Trend'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

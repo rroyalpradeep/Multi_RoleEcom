@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br 
+    from-indigo-500/10 via-purple-500/10 to-pink-500/10 
+    dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 
+    transition-all duration-700">
+
+  <div class="backdrop-blur-2xl bg-white/20 dark:bg-gray-800/40 border border-white/20 dark:border-gray-700/50 
+      shadow-2xl rounded-3xl p-10 w-full max-w-md text-center transform hover:scale-[1.02] transition-all duration-500">
+
+    <div class="text-6xl mb-3">🔐</div>
+    <h2 class="text-3xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-pink-500">
+      Login to Your Account
+    </h2>
+    <p class="text-gray-500 dark:text-gray-400 mb-6">Access your dashboard securely</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show text-left mb-3" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" novalidate class="space-y-5 text-left">
+      {% csrf_token %}
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block mb-1 text-sm font-semibold text-gray-700 dark:text-gray-300">
+          Email Address
+        </label>
+        <input type="email" name="email" id="email" placeholder="you@example.com"
+               class="w-full px-4 py-3 rounded-2xl bg-white/30 dark:bg-gray-900/40 border border-gray-300/30 
+                      dark:border-gray-600/40 text-gray-900 dark:text-gray-100 placeholder-gray-400 
+                      focus:ring-2 focus:ring-pink-500 focus:outline-none transition-all duration-300"
+               required>
+      </div>
+
+      <!-- Password -->
+      <div class="relative">
+        <label for="password" class="block mb-1 text-sm font-semibold text-gray-700 dark:text-gray-300">
+          Password
+        </label>
+        <div class="relative">
+          <input type="password" name="password" id="password"
+                 placeholder="Enter your password"
+                 class="w-full px-4 py-3 rounded-2xl bg-white/30 dark:bg-gray-900/40 border border-gray-300/30 
+                        dark:border-gray-600/40 text-gray-900 dark:text-gray-100 placeholder-gray-400 
+                        focus:ring-2 focus:ring-pink-500 focus:outline-none transition-all duration-300"
+                 required>
+          <button type="button" id="togglePassword" 
+                  class="absolute right-4 top-3 text-gray-500 dark:text-gray-400 focus:outline-none">
+            <i class="bi bi-eye-slash fs-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- JS: Password toggle -->
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const toggle = document.querySelector('#togglePassword');
+          const input = document.querySelector('#password');
+          toggle.addEventListener('click', () => {
+            const type = input.type === 'password' ? 'text' : 'password';
+            input.type = type;
+            toggle.innerHTML = type === 'password'
+              ? '<i class="bi bi-eye-slash fs-5"></i>'
+              : '<i class="bi bi-eye fs-5"></i>';
+          });
+        });
+      </script>
+
+      <!-- Forgot + Remember -->
+      <div class="flex items-center justify-between text-sm mt-2">
+        <div>
+          <input type="checkbox" name="remember" id="remember" class="rounded border-gray-400 dark:border-gray-600">
+          <label for="remember" class="text-gray-700 dark:text-gray-300 ml-1">Remember me</label>
+        </div>
+        <a href="{% url 'password_reset' %}" class="text-pink-500 hover:underline">Forgot password?</a>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+              class="w-full py-3 mt-4 text-lg font-semibold rounded-2xl bg-gradient-to-r from-indigo-500 to-pink-500 
+                     text-white hover:opacity-90 hover:shadow-lg transition-all duration-300">
+        Login
+      </button>
+    </form>
+
+    <!-- Signup Links -->
+    <div class="mt-6 text-sm text-gray-600 dark:text-gray-400">
+      Don’t have an account?
+      <div class="flex justify-center gap-2 mt-2">
+        <a href="{% url 'user_signup' %}" class="px-4 py-2 rounded-xl bg-white/20 dark:bg-gray-700/40 text-gray-900 dark:text-gray-100 hover:bg-white/30 dark:hover:bg-gray-600/50 transition-all">
+          👤 User
+        </a>
+        <a href="{% url 'vendor_signup' %}" class="px-4 py-2 rounded-xl bg-white/20 dark:bg-gray-700/40 text-gray-900 dark:text-gray-100 hover:bg-white/30 dark:hover:bg-gray-600/50 transition-all">
+          🏪 Vendor
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <a href="/" class="text-gray-400 text-sm hover:text-pink-500 transition">← Back to Home</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}

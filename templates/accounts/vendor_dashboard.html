@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Vendor Dashboard{% endblock %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block content %}
+<section class="min-h-screen bg-gradient-to-br from-blue-100 via-white to-gray-100 dark:from-gray-900 dark:via-gray-950 dark:to-gray-800 pt-28 pb-24 px-6 transition-all">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Vendor Info Card -->
+    <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/30 dark:border-gray-700/60 rounded-3xl shadow-2xl p-8 mb-10 flex flex-col sm:flex-row items-center gap-6 hover:shadow-blue-500/40 transition">
+      <img src="{{ request.user.profile.profile_image.url }}" class="rounded-full border-4 border-blue-400 dark:border-blue-600 w-28 h-28 object-cover">
+      <div>
+        <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-300">{{ request.user.username|title }}</h2>
+        <p class="text-gray-600 dark:text-gray-300">{{ request.user.email }}</p>
+        <small class="text-gray-500 dark:text-gray-400">{{ request.user.profile.city }}, {{ request.user.profile.state }}</small>
+        <div class="mt-4">
+          <a href="{% url 'profile' %}" class="px-5 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition">My Profile</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-extrabold text-blue-600 dark:text-blue-400">Vendor Dashboard</h1>
+      <p class="text-gray-700 dark:text-gray-300 mt-2">Manage your products, check orders, and monitor performance.</p>
+    </div>
+
+    <div class="flex justify-center gap-4 mb-8 flex-wrap">
+      <a href="/shop/vendor/products/" class="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-500 transition">Manage Products</a>
+      <a href="/cart/vendor/orders/" class="px-6 py-3 bg-gray-700 text-white rounded-xl hover:bg-gray-600 transition">View Orders</a>
+      <a href="{% url 'add_product' %}" class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-500 transition">Add Product</a>
+      <a href="{% url 'vendor_analytics' %}" class="px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-500 transition">📊 View Analytics</a>
+    </div>
+
+    <!-- Product Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {% for product in products %}
+      <div class="backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/20 dark:border-gray-700/50 rounded-3xl shadow-2xl p-6 hover:shadow-blue-500/30 transform hover:-translate-y-2 transition">
+        {% if product.image %}
+        <img src="{{ product.image.url }}" class="rounded-xl mb-4 h-48 w-full object-cover">
+        {% else %}
+        <img src="{% static 'img/placeholder.png' %}" class="rounded-xl mb-4 h-48 w-full object-cover">
+        {% endif %}
+        <h5 class="text-lg font-bold text-blue-600 dark:text-blue-300">{{ product.name }}</h5>
+        <p class="text-gray-500 dark:text-gray-300">₹ {{ product.price }}</p>
+        <span class="text-sm {% if product.is_approved %}text-green-400{% else %}text-yellow-400{% endif %}">
+          {% if product.is_approved %}Approved{% else %}Pending{% endif %}
+        </span>
+        <div class="flex justify-between mt-4">
+          <button class="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-400 transition"><i class="bi bi-pencil-square"></i></button>
+          <button class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-400 transition"><i class="bi bi-trash"></i></button>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-gray-400 text-center">No products added yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Logs -->
+    <div class="mt-16">
+      <h3 class="text-2xl font-bold text-blue-500 dark:text-blue-300 mb-4">Recent Activity Logs</h3>
+      <div class="space-y-4">
+        {% for log in logs %}
+        <div class="backdrop-blur-xl bg-white/10 dark:bg-gray-800/30 border border-white/10 dark:border-gray-700/40 rounded-2xl p-4 flex justify-between items-center shadow">
+          <div>
+            <strong>{{ log.get_action_display }}</strong> — {{ log.description }}
+            <br><small class="text-gray-500">{{ log.timestamp|date:"M d, Y H:i" }}</small>
+          </div>
+          <span class="text-gray-400 text-sm">@{{ log.user.username }}</span>
+        </div>
+        {% empty %}
+        <p class="text-gray-400">No recent activity.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

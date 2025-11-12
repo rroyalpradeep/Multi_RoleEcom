@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+
+<div class="text-center mt-5">
+  <h2>💳 Payment</h2>
+  <p class="lead">Total Amount: <strong>₹{{ total }}</strong></p>
+  
+  <button id="payBtn" class="btn btn-success mt-3 px-4 py-2">Pay Now</button>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('payBtn').onclick = function(e) {
+    var options = {
+        "key": "{{ razorpay_key }}",
+        "amount": "{{ total|floatformat:2 }}00",
+        "currency": "INR",
+        "name": "MultiRole E-Commerce",
+        "description": "Purchase Transaction",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function (response){
+            window.location.href = "{% url 'cart:payment_success' %}";
+        },
+        "prefill": {
+            "name": "{{ request.user.username }}",
+            "email": "{{ request.user.email }}"
+        },
+        "theme": {"color": "#0d6efd"}
+    };
+    var rzp = new Razorpay(options);
+    rzp.open();
+    e.preventDefault();
+}
+</script>
+
+{% endblock %}

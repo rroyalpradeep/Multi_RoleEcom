@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %} 
+{% block title %}Admin Dashboard{% endblock %}
+<link rel="stylesheet" href="{% static '/home/pradeep/Program/Django/Multi _Role_Ecommerce/static/css/dashboard.css' %}">
+{% block content %}
+<section class="min-h-screen bg-gradient-to-br from-yellow-100 via-white to-gray-200 dark:from-gray-900 dark:via-gray-950 dark:to-gray-800 pt-28 pb-24 px-6">
+  <div class="max-w-4xl mx-auto backdrop-blur-xl bg-white/20 dark:bg-gray-800/40 border border-white/20 dark:border-gray-700/50 rounded-3xl shadow-2xl p-10 text-center">
+    <h1 class="text-4xl font-extrabold text-yellow-600 dark:text-yellow-400 mb-6 drop-shadow-lg">🛠️ Admin Dashboard</h1>
+    <p class="text-gray-700 dark:text-gray-300 mb-10">Approve or reject vendor products, manage users, and oversee operations efficiently.</p>
+
+    <div class="flex justify-center gap-6 flex-wrap">
+      <a href="{% url 'admin_approvals' %}" class="px-6 py-3 bg-yellow-500 text-white rounded-xl hover:bg-yellow-400 transition shadow-lg">Review Approvals</a>
+      <a href="/cart/admin/manage-orders/" class="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition shadow-lg">Manage Orders</a>
+      <a href="{% url 'manage_users' %}" class="px-6 py-3 bg-gray-700 text-white rounded-xl hover:bg-gray-600 transition shadow-lg">User Management</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

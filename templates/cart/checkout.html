@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h2 class="text-center mb-4">Checkout</h2>
+
+<div class="card shadow-sm p-4">
+  <h5>Order Summary</h5>
+  <ul class="list-group mb-3">
+    {% for item in cart_items %}
+      <li class="list-group-item d-flex justify-content-between">
+        {{ item.product.name }} x {{ item.quantity }}
+        <span>₹{{ item.subtotal }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <h5 class="text-end">Total: ₹{{ total }}</h5>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div class="text-end mt-3">
+        <a href="{% url 'cart:initiate_payment' %}" class="btn btn-primary">Proceed to Payment</a>
+      {% comment %} <button type="submit" class="btn btn-primary">Place Order</button> {% endcomment %}
+    </div>
+  </form>
+</div>
+{% endblock %}
