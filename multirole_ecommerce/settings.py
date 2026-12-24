@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,13 +27,25 @@ STATIC_URL = 'static/'
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-n-*x)&_uh)((vnpax7ysd(k7vmh!6gq#)s5@wddd+eb@2dcwl&'
+def required_env(name):
+    value = os.environ.get(name, '')
+    if not value.strip():
+        raise ImproperlyConfigured(f'{name} must be set.')
+    return value
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+# Production is the default; explicitly enable DEBUG only for local development.
+DEBUG = os.environ.get('DJANGO_DEBUG', '').strip().lower() in {'1', 'true', 'yes'}
+SECRET_KEY = required_env('DJANGO_SECRET_KEY')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]' if DEBUG else ''
+    ).split(',')
+    if host.strip()
+]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be set in production.')
 
 
 # Application definition
@@ -137,14 +151,35 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
 
-RAZORPAY_KEY_ID = "rzp_test_RRMOWpQ7WXgzVg"
-RAZORPAY_KEY_SECRET = "TzGcVD7yIkRSfd4AF3AlkOd5"
+# Never commit payment credentials. Local browsing is possible without them;
+# payment initiation is disabled until both are configured.
+RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '').strip()
+RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
+if bool(RAZORPAY_KEY_ID) != bool(RAZORPAY_KEY_SECRET.strip()):
+    raise ImproperlyConfigured('Both RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be set together.')
+if not DEBUG:
+    required_env('RAZORPAY_KEY_ID')
+    required_env('RAZORPAY_KEY_SECRET')
 
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'pradeepsonitradeindia@gmail.com'
-EMAIL_HOST_PASSWORD = 'oiik agny alhn abpc' 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+if bool(EMAIL_HOST_USER) != bool(EMAIL_HOST_PASSWORD.strip()):
+    raise ImproperlyConfigured('Both EMAIL_HOST_USER and EMAIL_HOST_PASSWORD must be set together.')
+if not DEBUG:
+    required_env('EMAIL_HOST_USER')
+    required_env('EMAIL_HOST_PASSWORD')
+
+# Without SMTP credentials, local development prints email to the local console.
+# Production always requires authenticated SMTP.
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if EMAIL_HOST_USER
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'no-reply@example.invalid'
+)

@@ -117,6 +117,10 @@ def initiate_payment(request):
         return redirect('product_list')
 
     total = sum(item.subtotal() for item in cart_items)
+    if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET.strip():
+        messages.error(request, "Online payments are not configured.")
+        return redirect('cart:checkout')
+
     client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
     payment = client.order.create({
         "amount": int(total * 100), 

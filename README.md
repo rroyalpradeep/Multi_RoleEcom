@@ -54,7 +54,7 @@ Key highlights include OTP-based authentication, vendor verification, product ap
 1. **Clone the Repository**:
    ```bash
    git clone https://github.com/rroyalpradeep/Multi_RoleEcom.git
-   cd Multi_Role_Ecommerce
+   cd Multi_RoleEcom
    ```
 
 2. **Set Up Virtual Environment**:
@@ -79,27 +79,50 @@ Key highlights include OTP-based authentication, vendor verification, product ap
    urllib3==2.5.0
    ```
 
-4. **Apply Migrations**:
+4. **Configure the Environment** (from the repository root):
    ```bash
-   cd multirole_ecommerce
+   cp .env.example .env
+   python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+   ```
+   Set the generated key as `DJANGO_SECRET_KEY` in your private `.env` file.
+   Use shell-safe quoting for values containing special characters.
+   Load the file into the current shell before running Django:
+   ```bash
+   set -a
+   . ./.env
+   set +a
+   ```
+   Django reads process environment variables; it does not automatically load `.env`.
+
+5. **Apply Migrations**:
+   ```bash
    python manage.py migrate
    ```
 
-5. **Create Superuser**:
+6. **Create Superuser**:
    ```bash
    python manage.py createsuperuser
    ```
 
-6. **Run the Server**:
+7. **Run the Server**:
    ```bash
    python manage.py runserver
    ```
    Access the app at `http://127.0.0.1:8000/`.
 
 ### Configuration
-- Update `settings.py` for production (e.g., DEBUG=False, database settings, email credentials).
-- Set up Razorpay keys in `settings.py`.
-- Configure email settings for SMTP.
+
+- `DJANGO_SECRET_KEY` is required in every environment; generate a distinct key for each environment.
+- Local development: set `DJANGO_DEBUG=true` and use the local hosts in the example. With SMTP credentials absent, email (including OTPs) is printed only to the local console. Online payment initiation is disabled unless both Razorpay credentials are configured.
+- Production: leave `DJANGO_DEBUG` unset or set it to `false`; set `DJANGO_ALLOWED_HOSTS` to your comma-separated host names, and provide `DJANGO_SECRET_KEY`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` through the deployment platform's secret configuration. Missing values prevent startup. Configure `EMAIL_HOST`, `EMAIL_PORT` (STARTTLS) and optional `DEFAULT_FROM_EMAIL` as needed. Review the remaining Django deployment checklist before exposing the application.
+- Never commit private `.env` files, print credentials in logs, or use production payment/email credentials for local tests.
+- Credential removal from source does not revoke previously exposed credentials. Revoke/rotate the old keys and configure replacements before enabling external services. Review repository history separately.
+
+Run the local tests after loading the development environment:
+```bash
+python manage.py test
+```
+Tests use Django's local-memory email backend and mock external payment calls.
 
 ## Usage
 
